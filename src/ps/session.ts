@@ -6,7 +6,9 @@ export interface Credentials {
   psaid: string;
 }
 
-export const CREDENTIAL_PATTERN = /^[A-Za-z0-9._\-~+/=]{8,512}$/;
+// Real psaid values look like `<-V2->1234/5678/abc...<-V2->`, so `<` and `>` must be allowed.
+// Still excludes whitespace, `;`, `,`, quotes and control chars so a value can't inject into the Cookie header.
+export const CREDENTIAL_PATTERN = /^[A-Za-z0-9._\-~+/=<>]{8,512}$/;
 
 export function validCredentials(c: Partial<Credentials> | null | undefined): c is Credentials {
   return !!c && typeof c.jsessionid === "string" && typeof c.psaid === "string" && CREDENTIAL_PATTERN.test(c.jsessionid) && CREDENTIAL_PATTERN.test(c.psaid);

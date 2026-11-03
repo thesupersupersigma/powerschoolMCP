@@ -121,12 +121,25 @@ describe("client behaviour", () => {
   });
 });
 
-describe("session store and keep-alive", () => {
-  it("validates credential shapes", () => {
+describe("request headers", () => {
+  it("sends a same-origin Referer (assignment/lookup returns 400 without one)", async () => {
+    let h: Record<string, string> = {};
+    const { client } = make((async (_u: unknown, init?: RequestInit) => { h = init?.headers as Record<string, string>; return res(200, "[]", { "content-type": "application/json" }); }) as typeof fetch);
+    await client.postJson("/ws/xte/assignment/lookup", {});
+    expect(h.referer).toBe(`${BASE}/guardian/scores.html`);
+  });
+});
+
+describe("session store and keep-alive", () => {  it("validates credential shapes", () => {
     expect(validCredentials(CREDS)).toBe(true);
     expect(validCredentials({ jsessionid: "short", psaid: "x" })).toBe(false);
     expect(validCredentials({ jsessionid: "has space in it!!", psaid: CREDS.psaid })).toBe(false);
     expect(validCredentials(null)).toBe(false);
+    // Real-world psaid shape (fake digits): wrapped in <-V2-> markers with slashes
+    expect(validCredentials({ jsessionid: "0123456789ABCDEF0123456789ABCDEF", psaid: "<-V2->1111/22222222/3333333333abcDEFghiJKLmno<-V2->" })).toBe(true);
+    // Header-injection characters stay rejected
+    expect(validCredentials({ jsessionid: CREDS.jsessionid, psaid: "<-V2->abc;other=1<-V2->" })).toBe(false);
+    expect(validCredentials({ jsessionid: CREDS.jsessionid, psaid: "<-V2->abc\r\nX: y<-V2->" })).toBe(false);
   });
   it("keep-alive pings only while a live session exists", async () => {
     const store = new SessionStore();

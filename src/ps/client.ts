@@ -21,6 +21,8 @@ interface RequestOptions {
   expect: "json" | "html";
   creds?: Credentials;
   xhr?: boolean;
+  /** Path for the Referer header. PowerSchool returns 400 on /ws/xte/assignment/lookup without one. */
+  refererPath?: string;
 }
 
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -69,6 +71,7 @@ export class PsClient {
       expect: "json",
       contentType: "application/json;charset=UTF-8",
       body: JSON.stringify(body),
+      refererPath: "/guardian/scores.html",
     }).then((t) => parseJson<T>(t));
   }
 
@@ -120,6 +123,8 @@ export class PsClient {
       cookie: `JSESSIONID=${creds.jsessionid}; psaid=${creds.psaid}`,
       "user-agent": this.ua,
       accept: o.accept,
+      // Same-origin Referer like the browser sends; required by some endpoints (verified: assignment/lookup 400s without it).
+      referer: new URL(o.refererPath ?? "/guardian/home.html", url).toString(),
     };
     if (o.contentType) headers["content-type"] = o.contentType;
     if (o.xhr) headers["x-requested-with"] = "XMLHttpRequest";

@@ -63,7 +63,8 @@ export function parseTermGrades(html: string): TermGradesPage {
         .courses.push({
           course,
           grade: clean(chunk.eq(1).text()) || null,
-          percent: toNum(chunk.eq(2).text()),
+          // The portal shows "0" when it has no stored percent; only trust 0 alongside an F.
+          percent: ((p, g) => (p === 0 && g && !/^F/i.test(g) ? null : p))(toNum(chunk.eq(2).text()), clean(chunk.eq(1).text())),
           citizenship: clean(chunk.eq(3).text()) || null,
           credit: toNum(chunk.eq(4).text()),
         });

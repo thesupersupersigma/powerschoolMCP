@@ -80,7 +80,8 @@ export function parseHome(html: string): HomeData {
     const cell = tds.eq(courseIdx);
     const ls = lines($, cell);
     const mail = cell.find('a[href^="mailto:"]').first();
-    const teacher = clean(mail.text()) || null;
+    // The live portal prefixes the link text with a screen-reader "Email" label; drop it.
+    const teacher = clean(mail.text()).replace(/^email\s+/i, "") || null;
     const roomMatch = /Rm:\s*(\S+)/i.exec(clean(cell.find(".display-flex").text()) || ls.join(" "));
     const grades: GradeCell[] = terms.map((term, i) => {
       const td = tds.eq(courseIdx + 1 + i);
