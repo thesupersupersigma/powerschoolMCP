@@ -77,3 +77,44 @@ replayed with `X-Requested-With: XMLHttpRequest`, as recorded).
   by then, so the PowerSchool session was most likely ended server-side by the `ac=logoff` GET itself. The guard now also blocks `logoff`, `signout`, `singlelogout`, and any `?ac=`/`&ac=` query.
   The second run finished without logging out.
 - The MCP must apply the same denylist to every URL it fetches.
+
+
+## Phase 2 / Step 0 findings (guarded re-check, 2026-11-03)
+
+All requests in this step went through an allowlist (`recon/guard.ts` for the browser, a 3-rule allowlist for Node `fetch`).
+Nothing was aborted except analytics, the plugin's own `dispatch.json` pings, and the epp redirect helper.
+
+### 1. Student switching: not observable on this account
+
+- `#students-list` on `home.html` is an empty `<div>` (no children, also at runtime after the page settled). There is no tab bar,
+  dropdown, or link, and no `selectstudent`, `studentid`, or similar query parameter appears on any recorded guardian link.
+- The Attendance Monitor `students.json` returns an array of **two** entries, but the second one is an **empty object** (zero keys).
+  Only one student is actually populated, and every `scores.html` page of the crawl carried the same single `studentFRN`.
+- Conclusion: the portal only renders a student switcher when more than one student is fully visible to the login. Here the
+  second entry is empty (probably an unlinked or access-restricted record), so the switching URL/endpoint could not be discovered.
+  Whether a switch changes server-side session state is therefore **unknown**.
+- Decision: the MCP treats the student list as the populated entries of `students.json`. A `student` argument that does not match
+  the active student returns a clear error instead of guessing a switch URL. The allowlist has no student-switch rule, and
+  one should only be added after the real mechanism is observed with a login that shows a switcher.
+
+### 2. Keep-alive
+
+- `keep-alive.js` has three calls: `GET /ws/session/seconds-remaining` (poll), `PUT /ws/session/last-hit?seconds=<n>` (the portal's
+  own "stay signed in"), and `POST /ws/session/is-sso-user`.
+- **`seconds-remaining` only reports.** Polled every ~9 s for 2 minutes, the value dropped by exactly the elapsed time every time.
+- **A normal page request resets the idle timer.** The value dropped 45 s during an idle window, then a plain
+  `GET /guardian/home.html` with the two cookies brought it back to the full timeout (about 40 min).
+- `PUT last-hit` sent from the browser (same-origin, `Accept` + `X-Requested-With`, no body) returned 200 and reset the timer.
+  The same call from Node `fetch` returned **400** with four header and body variants, so it is not used.
+- Decision: the keep-alive request is `GET /guardian/home.html` (every 10 min by default). `seconds-remaining` is used for status only.
+
+### 3. psaid revival
+
+- While the original session was alive, a request with `psaid` only, or `psaid` plus a bogus `JSESSIONID`, returned 200 and the
+  server issued a **new `JSESSIONID`** (which worked together with that `psaid`). So `psaid` identifies the live session
+  and `JSESSIONID` can be re-issued.
+- After the original session had died (an early-expiry run, see below), the same `psaid`-only and `psaid` + bogus requests got
+  `302 -> /public/home.html`, and the newly issued `JSESSIONID` still got 401. **`psaid` does not revive an expired session.**
+- Decision: the client adopts any `Set-Cookie: JSESSIONID` rotation, but an expired session always means re-running `ps-login`.
+- One run lost its session within 60 s of login for an unknown reason. It overlapped an interrupted earlier run that had
+  also logged in as the same user, so a newer login may invalidate an older one. This was not proven. Avoid parallel logins.

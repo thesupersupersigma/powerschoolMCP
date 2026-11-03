@@ -1,8 +1,9 @@
 node_modules/
+dist/
+coverage/
 .env
 .env.*
+!.env.example
 .auth/
 recon-output/
 *.har
-dist/
-!.env.example

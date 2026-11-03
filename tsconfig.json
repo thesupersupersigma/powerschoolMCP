@@ -10,5 +10,5 @@
     "outDir": "dist",
     "types": ["node"]
   },
-  "include": ["recon/**/*.ts", "src/**/*.ts"]
+  "include": ["recon/**/*.ts", "src/**/*.ts", "test/**/*.ts"]
 }

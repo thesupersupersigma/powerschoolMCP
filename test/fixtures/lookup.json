@@ -1,0 +1,23 @@
+[
+  {"_name":"assignment","assignmentid":1,"_assignmentsections":[{"name":"Quiz 1","duedate":"2026-09-10","scoretype":"POINTS","totalpointvalue":20,"weight":1,"iscountedinfinalgrade":true,
+    "_assignmentcategoryassociations":[{"isprimary":true,"_teachercategory":{"name":"Quizzes","color":"#fff"}}],
+    "_assignmentscores":[{"scorepoints":18,"scorepercent":90,"scorelettergrade":"A"}]}]},
+  {"_name":"assignment","assignmentid":2,"_assignmentsections":[{"name":"Test 1","duedate":"2026-09-20","scoretype":"POINTS","totalpointvalue":100,"weight":1,"iscountedinfinalgrade":true,
+    "_assignmentcategoryassociations":[{"isprimary":true,"_teachercategory":{"name":"Tests","color":"#000"}}],
+    "_assignmentscores":[{"scorepoints":80,"scorepercent":80,"scorelettergrade":"B"}]}]},
+  {"_name":"assignment","assignmentid":3,"_assignmentsections":[{"name":"Homework 4","duedate":"2026-10-01","scoretype":"POINTS","totalpointvalue":10,"weight":1,"iscountedinfinalgrade":true,
+    "_assignmentcategoryassociations":[{"isprimary":true,"_teachercategory":{"name":"Homework","color":"#abc"}}],
+    "_assignmentscores":[{"scorepoints":0,"scorepercent":0,"scorelettergrade":"F","ismissing":true}]}]},
+  {"_name":"assignment","assignmentid":4,"_assignmentsections":[{"name":"Essay","duedate":"2026-10-05","scoretype":"POINTS","totalpointvalue":50,"weight":1,"iscountedinfinalgrade":true,
+    "_assignmentcategoryassociations":[{"isprimary":true,"_teachercategory":{"name":"Tests","color":"#000"}}],
+    "_assignmentscores":[{"scorepoints":40,"scorepercent":80,"islate":true}]}]},
+  {"_name":"assignment","assignmentid":5,"_assignmentsections":[{"name":"Lab Safety","duedate":"2026-10-06","scoretype":"COLLECTED","totalpointvalue":5,"weight":1,"iscountedinfinalgrade":true,
+    "_assignmentcategoryassociations":[],
+    "_assignmentscores":[{"iscollected":true}]}]},
+  {"_name":"assignment","assignmentid":6,"_assignmentsections":[{"name":"Excused Quiz","duedate":"2026-10-07","scoretype":"POINTS","totalpointvalue":10,"weight":1,"iscountedinfinalgrade":true,
+    "_assignmentcategoryassociations":[{"isprimary":true,"_teachercategory":{"name":"Quizzes"}}],
+    "_assignmentscores":[{"isexempt":true}]}]},
+  {"_name":"assignment","assignmentid":7,"_assignmentsections":[{"name":"Future Project","duedate":"2026-12-01","scoretype":"POINTS","totalpointvalue":30,"weight":1,"iscountedinfinalgrade":true,
+    "_assignmentcategoryassociations":[{"isprimary":true,"_teachercategory":{"name":"Tests"}}],
+    "_assignmentscores":[]}]}
+]

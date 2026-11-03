@@ -1,24 +1,44 @@
 {
   "name": "powerschool-mcp",
-  "version": "0.0.1",
-  "private": true,
-  "description": "Read-only PowerSchool MCP server (recon phase)",
+  "version": "1.0.0",
+  "description": "Read-only PowerSchool guardian-portal MCP server",
   "author": "thesupersupersigma",
   "license": "MIT",
   "type": "module",
+  "main": "dist/main.js",
+  "bin": {
+    "powerschool-mcp": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "start:http": "node dist/main.js --http",
+    "dev": "tsx --env-file-if-exists=.env src/main.ts",
+    "dev:http": "tsx --env-file-if-exists=.env src/main.ts --http",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "login": "tsx --env-file-if-exists=.env src/cli/ps-login.ts --local",
+    "login:server": "tsx --env-file-if-exists=.env src/cli/ps-login.ts",
     "recon": "tsx --env-file-if-exists=.env recon/run.ts",
-    "auth-test": "tsx --env-file-if-exists=.env recon/auth-test.ts",
-    "typecheck": "tsc --noEmit"
+    "auth-test": "tsx --env-file-if-exists=.env recon/auth-test.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "cheerio": "^1.2.0",
-    "commander": "^15.0.0",
-    "playwright": "^1.64.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "commander": "^15.0.0",
+    "playwright": "^1.64.1",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
   }
 }
