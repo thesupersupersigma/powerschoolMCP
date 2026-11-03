@@ -1,0 +1,24 @@
+{
+  "name": "powerschool-mcp",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Read-only PowerSchool MCP server (recon phase)",
+  "author": "thesupersupersigma",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "recon": "tsx --env-file-if-exists=.env recon/run.ts",
+    "auth-test": "tsx --env-file-if-exists=.env recon/auth-test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "commander": "^15.0.0",
+    "playwright": "^1.64.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
