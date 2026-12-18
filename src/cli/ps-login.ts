@@ -39,6 +39,17 @@ if (server?.startsWith("http://") && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$
 const host = new URL(base).hostname;
 const SSO_PATHS = /^\/(public|student\/idp|saml\/(?!singlelogout)|guardian\/home\.html$)/i;
 
+/** Asks PowerSchool from THIS machine whether the cookies are live. Returns idle seconds, or null if rejected. */
+async function checkFromHere(jsessionid: string, psaid: string): Promise<number | null> {
+  const res = await fetch(`${base}/ws/session/seconds-remaining?_=${Date.now()}`, {
+    headers: { cookie: `JSESSIONID=${jsessionid}; psaid=${psaid}`, "user-agent": CHROME_UA, accept: "application/json, text/plain, */*", referer: `${base}/guardian/home.html` },
+    redirect: "manual",
+  }).catch(() => null);
+  if (!res || res.status !== 200) return null;
+  const j = (await res.json().catch(() => null)) as { Seconds?: { value?: number } } | null;
+  return typeof j?.Seconds?.value === "number" ? j.Seconds.value : null;
+}
+
 async function main() {
   mkdirSync(path.resolve(o.profile), { recursive: true });
   const ctx = await chromium.launchPersistentContext(path.resolve(o.profile), { headless: false, viewport: { width: 1200, height: 850 }, userAgent: undefined });
@@ -76,6 +87,8 @@ async function main() {
   await ctx.close();
   if (!jsessionid || !psaid) fatal("signed in, but JSESSIONID/psaid were not found in the browser");
   console.log("Signed in. Extracted session cookies (values hidden).");
+  const localSeconds = await checkFromHere(jsessionid!, psaid!);
+  if (localSeconds === null) fatal("PowerSchool rejected the new cookies even from this PC. Sign out of PowerSchool in the browser window and run this again.");
 
   if (o.local) {
     const file = path.resolve(o.out);
@@ -91,6 +104,12 @@ async function main() {
     }).catch((e: Error) => fatal(`could not reach ${server}: ${e.message}`));
     const body = (await (res as Response).json().catch(() => ({}))) as { ok?: boolean; error?: string; seconds_remaining?: number };
     if ((res as Response).ok && body.ok) console.log(`Server accepted the session (${Math.round((body.seconds_remaining ?? 0) / 60)} min of idle time left).`);
+    else if (/rejected these cookies/i.test(body.error ?? ""))
+      fatal(
+        "the server rejected the session, but the same cookies work from this PC. PowerSchool ties a session to the IP address that signed in, " +
+          "so this PC and the server must reach PowerSchool from the same public IP. Turn off any VPN (e.g. Cloudflare WARP) for this login, " +
+          `or exclude ${host} from it (warp-cli tunnel host add ${host}), then run this again.`,
+      );
     else fatal(`server rejected the session: ${body.error ?? `HTTP ${(res as Response).status}`}`);
   }
 }
